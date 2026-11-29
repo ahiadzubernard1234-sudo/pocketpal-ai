@@ -69,6 +69,7 @@ import {
   purchaseStore,
   voiceModeStore,
 } from '../../store';
+import {ragSettings} from '../../rag/ragSettings';
 import {authService} from '../../services';
 import type {SearchProviderId} from '../../services/search/types';
 import {
@@ -368,6 +369,39 @@ export const SettingsScreen: React.FC = observer(() => {
         <ScrollView
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled">
+          {/* Study notes: switch curriculum search on or off */}
+          <Card
+            elevation={0}
+            style={styles.card}
+            testID="curriculum-notes-card">
+            <Card.Title title="Study notes" />
+            <Card.Content>
+              <View style={styles.settingItemContainer}>
+                <View style={styles.switchContainer}>
+                  <View style={styles.textContainer}>
+                    <Text variant="titleMedium" style={styles.textLabel}>
+                      Use curriculum notes
+                    </Text>
+                    <Text variant="labelSmall" style={styles.textDescription}>
+                      {ragSettings.useCurriculumNotes
+                        ? 'On: StudyMate looks up your curriculum notes before it answers.'
+                        : 'Off: StudyMate answers from the model only, without looking up notes.'}
+                    </Text>
+                  </View>
+                  <Switch
+                    testID="use-curriculum-notes-switch"
+                    value={ragSettings.useCurriculumNotes}
+                    accessibilityLabel="Use curriculum notes"
+                    accessibilityHint="When on, StudyMate searches your curriculum notes before answering. When off, it answers from the model only."
+                    onValueChange={value =>
+                      ragSettings.setUseCurriculumNotes(value)
+                    }
+                  />
+                </View>
+              </View>
+            </Card.Content>
+          </Card>
+
           {/* Model Initialization Settings */}
           <Card elevation={0} style={styles.card}>
             <Card.Title title={l10n.settings.modelInitializationSettings} />
