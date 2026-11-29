@@ -1,4 +1,5 @@
 import {retrieve} from './curriculumIndex';
+import {ragSettings} from './ragSettings';
 
 // Keep the notes short: StudyMate targets small models on 4 GB phones, where
 // every extra token costs speed and leaves less room for the conversation.
@@ -15,9 +16,14 @@ const INSTRUCTION =
 
 /**
  * Builds the extra system-prompt text for a question, or null when nothing
- * relevant was found (so the chat prompt is left untouched).
+ * relevant was found (so the chat prompt is left untouched). Also returns null
+ * when the student has switched curriculum notes off in Settings.
  */
 export function buildRagFragment(question: string): string | null {
+  if (!ragSettings.useCurriculumNotes) {
+    return null;
+  }
+
   const trimmed = question?.trim();
   if (!trimmed) {
     return null;
