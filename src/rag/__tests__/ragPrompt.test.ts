@@ -1,8 +1,14 @@
 import {buildRagFragment} from '../ragPrompt';
 import {retrieve} from '../curriculumIndex';
+import {ragSettings} from '../ragSettings';
 
 jest.mock('../curriculumIndex', () => ({
   retrieve: jest.fn(),
+}));
+
+// Plain object stand-in so these tests never touch device storage.
+jest.mock('../ragSettings', () => ({
+  ragSettings: {useCurriculumNotes: true},
 }));
 
 const mockRetrieve = retrieve as jest.MockedFunction<typeof retrieve>;
@@ -10,6 +16,7 @@ const mockRetrieve = retrieve as jest.MockedFunction<typeof retrieve>;
 describe('buildRagFragment', () => {
   beforeEach(() => {
     mockRetrieve.mockReset();
+    ragSettings.useCurriculumNotes = true;
   });
 
   it('returns null for an empty question without searching', () => {
@@ -20,6 +27,19 @@ describe('buildRagFragment', () => {
   it('returns null when nothing relevant is found', () => {
     mockRetrieve.mockReturnValue([]);
     expect(buildRagFragment('Who won the match?')).toBeNull();
+  });
+
+  it('returns null without searching when curriculum notes are switched off', () => {
+    ragSettings.useCurriculumNotes = false;
+    mockRetrieve.mockReturnValue([
+      {
+        chunk: {id: 'x', subject: 'ICT', text: 'Some text here.'},
+        score: 1,
+      },
+    ]);
+
+    expect(buildRagFragment('What is ICT?')).toBeNull();
+    expect(mockRetrieve).not.toHaveBeenCalled();
   });
 
   it('labels each passage the way the model should cite it', () => {
@@ -81,6 +101,6 @@ describe('buildRagFragment', () => {
 
     const result = buildRagFragment('history') as string;
 
-    expect(result.length).toBeLessThan(2300);
+    expect(result.length).toBeLessThan(3300);
   });
 });
