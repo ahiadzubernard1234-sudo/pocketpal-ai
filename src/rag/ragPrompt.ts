@@ -3,9 +3,10 @@ import {ragSettings} from './ragSettings';
 
 // Keep the notes short: StudyMate targets small models on 4 GB phones, where
 // every extra token costs speed and leaves less room for the conversation.
-// 1,400 characters is roughly 350 tokens.
+// 2,400 characters is roughly 600 tokens, enough for about three passages
+// (chunks are built at around 800 characters).
 const MAX_PASSAGES = 3;
-const MAX_TOTAL_CHARS = 1400;
+const MAX_TOTAL_CHARS = 2400;
 
 const INSTRUCTION =
   "Curriculum notes for the student's latest question are below. " +
