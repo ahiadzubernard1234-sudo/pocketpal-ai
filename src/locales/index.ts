@@ -1,9 +1,13 @@
 import _ from 'lodash';
 import dayjs from 'dayjs';
 
-import enData from './en.json';
+import rawEnData from './en.json';
+import {applyBrand} from './brand';
 
 import type {Translations} from './types';
+
+// StudyMate: every language is rebranded as it loads (see ./brand.ts).
+const enData: Translations = applyBrand(rawEnData);
 
 // ─── Language Registry (single source of truth) ──────────────────────
 // To add a language: 1) add entry here, 2) place JSON in src/locales/,
@@ -104,8 +108,10 @@ function getTranslations(lang: AvailableLanguage): Translations {
     return cache[lang]!;
   }
   const langData = requireLanguageData(lang);
+  // Merge the raw English with the language first, then rebrand the result,
+  // so any PocketPal wording in the language file is swapped too.
   const merged: Translations = langData
-    ? _.merge({}, enData, langData)
+    ? applyBrand(_.merge({}, rawEnData, langData))
     : enData;
   cache[lang] = merged;
   return merged;
