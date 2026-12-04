@@ -52,11 +52,18 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
   );
 
   const next = useCallback(() => {
+    // StudyMate: the welcome tour ends after screen 4. Screens 5 and 6
+    // (topic picker and model download) are not used, because StudyMate
+    // does not offer pals or in-app model downloads during setup.
+    if (step === 4) {
+      uiStore.completeOnboarding({topic: null, modelId: null});
+      return;
+    }
     const map: Record<OnboardingStep, string | null> = {
       1: ROUTES.ONBOARDING.STEP_2,
       2: ROUTES.ONBOARDING.STEP_3,
       3: ROUTES.ONBOARDING.STEP_4,
-      4: ROUTES.ONBOARDING.STEP_5,
+      4: null,
       5: ROUTES.ONBOARDING.STEP_6,
       6: null,
     };
