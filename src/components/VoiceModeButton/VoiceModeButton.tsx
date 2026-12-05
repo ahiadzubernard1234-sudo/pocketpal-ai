@@ -19,13 +19,16 @@ interface VoiceModeButtonProps {
 /**
  * The composer's voice-mode button, shown in Send's place while the input
  * is empty. Locked, it steps back to a soft look with a Plus badge.
+ *
+ * StudyMate: voice mode is a paid PocketPal Plus feature, so while it is
+ * locked the button is hidden instead of showing an upgrade prompt.
  */
 export const VoiceModeButton: React.FC<VoiceModeButtonProps> = observer(
   ({onPress}) => {
     const theme = useTheme();
     const l10n = useContext(L10nContext);
 
-    if (!voiceModeStore.supported) {
+    if (!voiceModeStore.supported || !voiceModeStore.isUnlocked) {
       return null;
     }
     const locked = !voiceModeStore.isUnlocked;
