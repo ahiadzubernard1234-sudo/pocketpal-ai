@@ -14,7 +14,7 @@ import {CompletionParams} from './completionTypes';
 
 // Current version of the completion settings schema
 // Increment this when adding new settings or changing existing ones
-export const CURRENT_COMPLETION_SETTINGS_VERSION = 4;
+export const CURRENT_COMPLETION_SETTINGS_VERSION = 5;
 
 /**
  * Default completion parameters used throughout the app
@@ -22,7 +22,9 @@ export const CURRENT_COMPLETION_SETTINGS_VERSION = 4;
 export const defaultCompletionParams: CompletionParams = {
   // App-specific properties
   version: CURRENT_COMPLETION_SETTINGS_VERSION, // Schema version for migrations
-  include_thinking_in_context: true, // Whether to include thinking parts in the context sent to the model
+  // StudyMate: off, so earlier "thinking" text is not sent back to the model
+  // on every turn (it wastes tokens on small phones).
+  include_thinking_in_context: false, // Whether to include thinking parts in the context sent to the model
 
   // llama.rn API properties
   prompt: '',
@@ -45,7 +47,9 @@ export const defaultCompletionParams: CompletionParams = {
   n_probs: 0, // If greater than 0, the response also contains the probabilities of top N tokens for each generated token given the sampling settings.
   stop: ['</s>'],
   jinja: true, // Whether to use Jinja templating for chat formatting
-  enable_thinking: true, // Whether to enable thinking mode for compatible models
+  // StudyMate: off by default. Small models spend many tokens "thinking" and
+  // then give a very short answer. Students can still turn it on in settings.
+  enable_thinking: false, // Whether to enable thinking mode for compatible models
   // emit_partial_completion: true, // This is not used in the current version of llama.rn
 };
 
@@ -91,6 +95,15 @@ export function migrateCompletionSettings(settings: any): any {
       migratedSettings.n_predict = defaultCompletionParams.n_predict;
     }
     migratedSettings.version = 4;
+  }
+
+  if (migratedSettings.version < 5) {
+    // Migration to version 5 (StudyMate): turn thinking off, and stop sending
+    // old thinking back to the model. Applies to settings saved earlier too.
+    migratedSettings.enable_thinking = defaultCompletionParams.enable_thinking;
+    migratedSettings.include_thinking_in_context =
+      defaultCompletionParams.include_thinking_in_context;
+    migratedSettings.version = 5;
   }
 
   // Add future migrations here as needed
