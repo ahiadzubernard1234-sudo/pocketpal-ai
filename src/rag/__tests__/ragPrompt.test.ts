@@ -1,6 +1,7 @@
 import {buildRagFragment} from '../ragPrompt';
 import {retrieve} from '../curriculumIndex';
 import {ragSettings} from '../ragSettings';
+import {studentProfile} from '../../profile/studentProfile';
 
 jest.mock('../curriculumIndex', () => ({
   retrieve: jest.fn(),
@@ -11,12 +12,18 @@ jest.mock('../ragSettings', () => ({
   ragSettings: {useCurriculumNotes: true},
 }));
 
+jest.mock('../../profile/studentProfile', () => ({
+  studentProfile: {name: ''},
+  rememberStudentName: jest.fn(),
+}));
+
 const mockRetrieve = retrieve as jest.MockedFunction<typeof retrieve>;
 
 describe('buildRagFragment', () => {
   beforeEach(() => {
     mockRetrieve.mockReset();
     ragSettings.useCurriculumNotes = true;
+    studentProfile.name = '';
   });
 
   it('returns null for an empty question without searching', () => {
@@ -102,5 +109,32 @@ describe('buildRagFragment', () => {
     const result = buildRagFragment('history') as string;
 
     expect(result.length).toBeLessThan(3300);
+  });
+
+  it('adds the student name before the notes when it is known', () => {
+    studentProfile.name = 'Kofi';
+    mockRetrieve.mockReturnValue([
+      {
+        chunk: {id: 'x', subject: 'ICT', text: 'Some text here.'},
+        score: 1,
+      },
+    ]);
+
+    const result = buildRagFragment('What is ICT?') as string;
+
+    expect(result.startsWith("The student's name is Kofi.")).toBe(true);
+    expect(result).toContain('[1] (ICT notes) Some text here.');
+  });
+
+  it('still returns the student name when notes are off or nothing is found', () => {
+    studentProfile.name = 'Ama';
+
+    ragSettings.useCurriculumNotes = false;
+    expect(buildRagFragment('Hello')).toContain("The student's name is Ama.");
+    expect(mockRetrieve).not.toHaveBeenCalled();
+
+    ragSettings.useCurriculumNotes = true;
+    mockRetrieve.mockReturnValue([]);
+    expect(buildRagFragment('Hello')).toContain("The student's name is Ama.");
   });
 });

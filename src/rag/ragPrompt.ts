@@ -1,5 +1,10 @@
 import {retrieve} from './curriculumIndex';
 import {ragSettings} from './ragSettings';
+import {
+  studentProfile,
+  rememberStudentName,
+} from '../profile/studentProfile';
+import {studentNameInstruction} from '../profile/studentName';
 
 // Keep the notes short: StudyMate targets small models on 4 GB phones, where
 // every extra token costs speed and leaves less room for the conversation.
@@ -19,23 +24,32 @@ const INSTRUCTION =
   'If the notes do not cover the question, say so briefly, then answer carefully from general knowledge.';
 
 /**
- * Builds the extra system-prompt text for a question, or null when nothing
- * relevant was found (so the chat prompt is left untouched). Also returns null
- * when the student has switched curriculum notes off in Settings.
+ * Builds the extra system-prompt text for a question, or null when there is
+ * nothing to add (so the chat prompt is left untouched).
+ *
+ * It adds, in order: the student's name (when StudyMate knows it, in every
+ * chat), then the curriculum notes (when the notes switch is on and something
+ * relevant was found).
  */
 export function buildRagFragment(question: string): string | null {
+  // Learn or forget the student's name from what they just typed.
+  rememberStudentName(question ?? '');
+  const nameLine = studentProfile.name
+    ? studentNameInstruction(studentProfile.name)
+    : null;
+
   if (!ragSettings.useCurriculumNotes) {
-    return null;
+    return nameLine;
   }
 
   const trimmed = question?.trim();
   if (!trimmed) {
-    return null;
+    return nameLine;
   }
 
   const hits = retrieve(trimmed, MAX_PASSAGES);
   if (hits.length === 0) {
-    return null;
+    return nameLine;
   }
 
   let remaining = MAX_TOTAL_CHARS;
@@ -62,5 +76,6 @@ export function buildRagFragment(question: string): string | null {
     passages.push(`[${i + 1}] ${label ? `(${label}) ` : ''}${text}`);
   });
 
-  return `${INSTRUCTION}\n\n${passages.join('\n\n')}`;
+  const notes = `${INSTRUCTION}\n\n${passages.join('\n\n')}`;
+  return nameLine ? `${nameLine}\n\n${notes}` : notes;
 }
