@@ -8,9 +8,12 @@ import {ragSettings} from './ragSettings';
 const MAX_PASSAGES = 3;
 const MAX_TOTAL_CHARS = 2400;
 
+// Small models tend to reply with one short line unless told what a good
+// answer looks like, so the instruction spells out the shape and length.
 const INSTRUCTION =
   "Curriculum notes for the student's latest question are below. " +
-  'Base your answer on these notes when they are relevant. ' +
+  'Use them to give a clear, helpful explanation in simple English: say what the idea means, explain it step by step, and give a short example the student can relate to. ' +
+  'Aim for a full answer of about 5 to 8 sentences, not a single line. ' +
   'When you use a note, say where it came from in plain words, for example "According to the Integrated Science notes, page 12". ' +
   'Only mention sources that appear in the notes below, and never invent page numbers. ' +
   'If the notes do not cover the question, say so briefly, then answer carefully from general knowledge.';
