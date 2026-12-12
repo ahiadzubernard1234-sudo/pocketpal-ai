@@ -19,6 +19,41 @@ export const user = {id: userId};
 export const assistant = {id: assistantId};
 
 /**
+ * StudyMate: how many of the most recent messages are sent back to the model
+ * with each new question. Small models on 4 GB phones slow down and run out of
+ * context when the whole chat is resent every time. 6 messages is three
+ * question-and-answer pairs, enough for follow-ups like "explain that again".
+ * Pass `Infinity` to `convertToChatMessages` to send everything.
+ */
+export const MAX_HISTORY_MESSAGES = 6;
+
+function isAssistantMessage(message: MessageType.Any): boolean {
+  if (message.type === 'assistant_turn') {
+    return true;
+  }
+  return 'author' in message && message.author?.id === assistant.id;
+}
+
+/**
+ * Keeps only the newest `max` messages (the list is newest-first) and makes
+ * sure the oldest one kept is the student's, so the model never starts the
+ * history halfway through one of its own answers.
+ */
+export function limitHistory(
+  messages: MessageType.Any[],
+  max: number,
+): MessageType.Any[] {
+  if (!Number.isFinite(max) || max <= 0 || messages.length <= max) {
+    return messages;
+  }
+  const kept = messages.slice(0, max);
+  while (kept.length > 1 && isAssistantMessage(kept[kept.length - 1])) {
+    kept.pop();
+  }
+  return kept;
+}
+
+/**
  * Returns the visible textual content of a message in a single string.
  * Used by every `.text`-style consumer that should observe "final
  * visible content" — Bubble copy, drawer preview, exports, session
@@ -193,8 +228,9 @@ function stepToApiMessages(step: AgentStep): ChatMessage[] {
 export function convertToChatMessages(
   messages: MessageType.Any[],
   isMultimodalEnabled: boolean = true,
+  maxHistoryMessages: number = MAX_HISTORY_MESSAGES,
 ): ChatMessage[] {
-  const groups: ChatMessage[][] = messages
+  const groups: ChatMessage[][] = limitHistory(messages, maxHistoryMessages)
     .filter(message => {
       if (message.type === 'assistant_turn') {
         // Include any AssistantTurn whose steps array is non-empty.
