@@ -153,5 +153,88 @@ export default schemaMigrations({
         }),
       ],
     },
+    // ============================================================
+    // Migration to version 9: StudyMate / EduCore curriculum tables
+    // Safe additive migration – does not touch existing tables
+    // ============================================================
+    {
+      toVersion: 9,
+      steps: [
+        createTable({
+          name: 'subjects',
+          columns: [
+            {name: 'name', type: 'string'},
+            {name: 'code', type: 'string', isOptional: true, isIndexed: true},
+            {name: 'description', type: 'string', isOptional: true},
+            {name: 'icon', type: 'string', isOptional: true},
+            {name: 'sort_order', type: 'number'},
+            {name: 'created_at', type: 'number'},
+            {name: 'updated_at', type: 'number'},
+          ],
+        }),
+        createTable({
+          name: 'strands',
+          columns: [
+            {name: 'subject_id', type: 'string', isIndexed: true},
+            {name: 'name', type: 'string'},
+            {name: 'year_group', type: 'number'},
+            {name: 'description', type: 'string', isOptional: true},
+            {name: 'sort_order', type: 'number'},
+            {name: 'created_at', type: 'number'},
+            {name: 'updated_at', type: 'number'},
+          ],
+        }),
+        createTable({
+          name: 'sub_strands',
+          columns: [
+            {name: 'strand_id', type: 'string', isIndexed: true},
+            {name: 'name', type: 'string'},
+            {name: 'description', type: 'string', isOptional: true},
+            {name: 'sort_order', type: 'number'},
+            {name: 'created_at', type: 'number'},
+            {name: 'updated_at', type: 'number'},
+          ],
+        }),
+        createTable({
+          name: 'topics',
+          columns: [
+            {name: 'sub_strand_id', type: 'string', isIndexed: true},
+            {name: 'subject_id', type: 'string', isIndexed: true},
+            {name: 'name', type: 'string'},
+            {name: 'year_group', type: 'number', isIndexed: true},
+            {name: 'description', type: 'string', isOptional: true},
+            {name: 'content', type: 'string', isOptional: true},
+            {name: 'sort_order', type: 'number'},
+            {name: 'created_at', type: 'number'},
+            {name: 'updated_at', type: 'number'},
+          ],
+        }),
+        createTable({
+          name: 'questions',
+          columns: [
+            {name: 'topic_id', type: 'string', isIndexed: true},
+            {name: 'subject_id', type: 'string', isIndexed: true},
+            {name: 'year_group', type: 'number', isIndexed: true},
+            {name: 'question_text', type: 'string'},
+            {name: 'explanation', type: 'string', isOptional: true},
+            {name: 'difficulty', type: 'string', isOptional: true},
+            {name: 'question_type', type: 'string'},
+            {name: 'sort_order', type: 'number'},
+            {name: 'created_at', type: 'number'},
+            {name: 'updated_at', type: 'number'},
+          ],
+        }),
+        createTable({
+          name: 'choices',
+          columns: [
+            {name: 'question_id', type: 'string', isIndexed: true},
+            {name: 'choice_text', type: 'string'},
+            {name: 'is_correct', type: 'boolean'},
+            {name: 'sort_order', type: 'number'},
+            {name: 'created_at', type: 'number'},
+          ],
+        }),
+      ],
+    },
   ],
 });

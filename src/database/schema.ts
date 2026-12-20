@@ -1,7 +1,7 @@
 import {appSchema, tableSchema} from '@nozbe/watermelondb';
 
 export default appSchema({
-  version: 8,
+  version: 9,
   tables: [
     tableSchema({
       name: 'chat_sessions',
@@ -129,6 +129,85 @@ export default appSchema({
         {name: 'greeting', type: 'string', isOptional: true}, // JSON stringified Pal['greeting']
         {name: 'created_at', type: 'number'},
         {name: 'updated_at', type: 'number'},
+      ],
+    }),
+
+    // ============================================================
+    // StudyMate / EduCore curriculum tables (added in schema v9)
+    // Ghana NaCCA Common Core Programme hierarchy for JHS (BECE)
+    // ============================================================
+    tableSchema({
+      name: 'subjects',
+      columns: [
+        {name: 'name', type: 'string'},
+        {name: 'code', type: 'string', isOptional: true, isIndexed: true}, // e.g. "SCI", "MAT"
+        {name: 'description', type: 'string', isOptional: true},
+        {name: 'icon', type: 'string', isOptional: true},
+        {name: 'sort_order', type: 'number'},
+        {name: 'created_at', type: 'number'},
+        {name: 'updated_at', type: 'number'},
+      ],
+    }),
+    tableSchema({
+      name: 'strands',
+      columns: [
+        {name: 'subject_id', type: 'string', isIndexed: true},
+        {name: 'name', type: 'string'},
+        {name: 'year_group', type: 'number'}, // 7, 8 or 9
+        {name: 'description', type: 'string', isOptional: true},
+        {name: 'sort_order', type: 'number'},
+        {name: 'created_at', type: 'number'},
+        {name: 'updated_at', type: 'number'},
+      ],
+    }),
+    tableSchema({
+      name: 'sub_strands',
+      columns: [
+        {name: 'strand_id', type: 'string', isIndexed: true},
+        {name: 'name', type: 'string'},
+        {name: 'description', type: 'string', isOptional: true},
+        {name: 'sort_order', type: 'number'},
+        {name: 'created_at', type: 'number'},
+        {name: 'updated_at', type: 'number'},
+      ],
+    }),
+    tableSchema({
+      name: 'topics',
+      columns: [
+        {name: 'sub_strand_id', type: 'string', isIndexed: true},
+        {name: 'subject_id', type: 'string', isIndexed: true}, // denormalized for faster filtering
+        {name: 'name', type: 'string'},
+        {name: 'year_group', type: 'number', isIndexed: true}, // 7, 8 or 9
+        {name: 'description', type: 'string', isOptional: true},
+        {name: 'content', type: 'string', isOptional: true}, // main teaching content / notes
+        {name: 'sort_order', type: 'number'},
+        {name: 'created_at', type: 'number'},
+        {name: 'updated_at', type: 'number'},
+      ],
+    }),
+    tableSchema({
+      name: 'questions',
+      columns: [
+        {name: 'topic_id', type: 'string', isIndexed: true},
+        {name: 'subject_id', type: 'string', isIndexed: true}, // denormalized
+        {name: 'year_group', type: 'number', isIndexed: true},
+        {name: 'question_text', type: 'string'},
+        {name: 'explanation', type: 'string', isOptional: true},
+        {name: 'difficulty', type: 'string', isOptional: true}, // 'easy' | 'medium' | 'hard'
+        {name: 'question_type', type: 'string'}, // 'mcq' | 'true_false' | etc.
+        {name: 'sort_order', type: 'number'},
+        {name: 'created_at', type: 'number'},
+        {name: 'updated_at', type: 'number'},
+      ],
+    }),
+    tableSchema({
+      name: 'choices',
+      columns: [
+        {name: 'question_id', type: 'string', isIndexed: true},
+        {name: 'choice_text', type: 'string'},
+        {name: 'is_correct', type: 'boolean'},
+        {name: 'sort_order', type: 'number'}, // A=0, B=1, C=2, D=3
+        {name: 'created_at', type: 'number'},
       ],
     }),
   ],
