@@ -11,6 +11,12 @@ import {
   UserLibrary,
   SyncStatus,
   LocalPal,
+  Subject,
+  Strand,
+  SubStrand,
+  Topic,
+  Question,
+  Choice,
 } from './models';
 
 const adapter = new SQLiteAdapter({
@@ -34,6 +40,13 @@ export const database = new Database({
     UserLibrary,
     SyncStatus,
     LocalPal,
+    // StudyMate / EduCore
+    Subject,
+    Strand,
+    SubStrand,
+    Topic,
+    Question,
+    Choice,
   ],
 });
 
@@ -46,4 +59,10 @@ export {
   UserLibrary,
   SyncStatus,
   LocalPal,
+  Subject,
+  Strand,
+  SubStrand,
+  Topic,
+  Question,
+  Choice,
 };
