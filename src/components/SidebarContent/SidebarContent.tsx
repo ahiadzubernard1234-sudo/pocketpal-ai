@@ -20,6 +20,7 @@ import {
   StarIcon,
   TrashIcon,
   AppInfoIcon,
+  FlashcardsIcon,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
@@ -552,6 +553,19 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               onPress={() => navigateTo(ROUTES.CHAT)}
               style={styles.menuDrawerItem}
               testID="drawer-item-chat"
+            />
+            <Drawer.Item
+              label={l10n.components.sidebarContent.menuItems.flashcards}
+              icon={() => (
+                <FlashcardsIcon
+                  width={24}
+                  height={24}
+                  stroke={theme.colors.primary}
+                />
+              )}
+              onPress={() => navigateTo(ROUTES.FLASHCARDS)}
+              style={styles.menuDrawerItem}
+              testID="drawer-item-flashcards"
             />
             <Drawer.Item
               label={l10n.components.sidebarContent.menuItems.models}

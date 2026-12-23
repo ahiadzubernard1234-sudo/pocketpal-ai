@@ -642,6 +642,7 @@ export type DraftConfig =
 
 export type RootDrawerParamList = {
   Chat: undefined;
+  Flashcards: undefined;
   Models: undefined;
   Settings: undefined;
 };

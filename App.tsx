@@ -52,6 +52,7 @@ import {
 } from './src/__automation__';
 import {
   ChatScreen,
+  FlashcardsScreen,
   ModelsScreen,
   SettingsScreen,
   BenchmarkScreen,
@@ -164,6 +165,16 @@ const App = observer(() => {
                               component={gestureHandlerRootHOC(ChatScreen)}
                               options={{
                                 headerShown: false,
+                              }}
+                            />
+                            <Drawer.Screen
+                              name={ROUTES.FLASHCARDS}
+                              component={gestureHandlerRootHOC(
+                                FlashcardsScreen,
+                              )}
+                              options={{
+                                headerStyle: styles.headerWithoutDivider,
+                                title: currentL10n.screenTitles.flashcards,
                               }}
                             />
                             <Drawer.Screen
